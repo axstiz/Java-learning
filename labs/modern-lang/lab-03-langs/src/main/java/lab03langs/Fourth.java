@@ -6,7 +6,6 @@ public class Fourth {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        // Исправили текст приветствия
         System.out.println("=== Консольное приложение 'Вывод квадратной матрицы уголками' ===");
         System.out.println("Доступные команды: info, do, exit");
         runMenu(scanner);
