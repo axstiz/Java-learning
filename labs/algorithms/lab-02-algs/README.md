@@ -25,6 +25,39 @@ git checkout main
 ![Third](TaskImages/Third.png)
 
 
+## Запуск и возможности
+
+Сборка основных заданий:
+
+```bash
+cd labs/algorithms/lab-02-algs
+javac -d build $(find src/main/java -name '*.java')
+```
+
+| Класс | Что делает |
+| --- | --- |
+| `lab02algs.First` | блочная (bucket) сортировка чисел из `[0, 1)` на фиксированных тестах |
+| `lab02algs.Second` | сортировка подсчётом кодов `0..3` на фиксированных тестах |
+| `lab02algs.Third` | поразрядная (radix) сортировка неотрицательных чисел на фиксированных тестах |
+
+Программы не читают ввод и сразу печатают исходный и отсортированный массивы:
+
+```bash
+java -cp build lab02algs.First
+java -cp build lab02algs.Second
+java -cp build lab02algs.Third
+```
+
+Дополнительный Maven-проект `algo-linear-sorting`:
+
+```bash
+cd algo-linear-sorting
+mvn compile
+java -cp target/classes pavlov24.BucketSort
+java -cp target/classes pavlov24.CountingSort
+java -cp target/classes pavlov24.RadixSort
+```
+
 ## Выполнил
 
 Вахрушев Матвей Евгеньевич, РИ-250912

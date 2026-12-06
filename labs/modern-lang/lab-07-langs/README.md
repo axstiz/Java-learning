@@ -38,6 +38,21 @@ ru.urfu.student.kinetics
 └── exception — EnergyCalculationException, DuplicateBodyException
 ```
 
+## Запуск и возможности
+
+```bash
+cd labs/modern-lang/lab-07-langs
+javac -d build $(find src/main/java -name '*.java')
+java -cp build ru.urfu.student.kinetics.app.Main
+```
+
+Меню:
+
+- `info` — назначение пакетов и исключений;
+- `do` — обычный сценарий: полиморфный массив, энергии, сортировка и отчёт;
+- `errors` — демонстрация `IllegalArgumentException`, `IllegalStateException`, `EnergyCalculationException` и `DuplicateBodyException`;
+- `exit` — выход.
+
 ## Выполнил
 
 Вахрушев Матвей Евгеньевич, РИ-250912
