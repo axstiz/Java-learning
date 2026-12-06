@@ -1,7 +1,7 @@
 package lab02langs.lab1updated;
 import java.util.Scanner;
 
-public class Second {
+public class SecondLab1Updated {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
