@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import lab03algs.common.ArrayQueue;
+import lab03algs.common.DirectedGraph;
+import lab03algs.common.GraphValidation;
+
 public class Fourth {
 
     public static void main(String[] args) {
@@ -53,53 +57,39 @@ public class Fourth {
         System.out.print("Введите n m: ");
         int n = scanner.nextInt();
         int m = scanner.nextInt();
-        if (m < 0) {
-            throw new IllegalArgumentException("Количество дуг не может быть отрицательным");
-        }
+        GraphValidation.requireNonNegative(m, "Количество дуг не может быть отрицательным");
 
-        int[][] edges = new int[m][2];
+        DirectedGraph graph = new DirectedGraph(n);
         System.out.println("Введите " + m + " дуг зависимостей (u v):");
         for (int i = 0; i < m; i++) {
-            edges[i][0] = scanner.nextInt();
-            edges[i][1] = scanner.nextInt();
+            graph.addArc(scanner.nextInt(), scanner.nextInt());
         }
-        printResult(n, edges);
+        printResult(graph);
     }
 
     public static void runCheck() {
-        int n = 6;
-        int[][] edges = {
-                {0, 3},
-                {1, 3},
-                {2, 4},
-                {3, 5},
-                {4, 5}
-        };
-        System.out.println("Тест из задания: n=6, m=5");
-        printResult(n, edges);
+        DirectedGraph graph = new DirectedGraph(6);
+        graph.addArc(0, 3);
+        graph.addArc(1, 3);
+        graph.addArc(2, 4);
+        graph.addArc(3, 5);
+        graph.addArc(4, 5);
+
+        System.out.println("Тест из задания: n=" + graph.vertexCount()
+                + ", m=" + graph.arcCount());
+        printResult(graph);
+
+        DirectedGraph cycle = new DirectedGraph(3);
+        cycle.addArc(0, 1);
+        cycle.addArc(1, 2);
+        cycle.addArc(2, 0);
 
         System.out.println("Тест с циклом: n=3, m=3, дуги 0->1, 1->2, 2->0");
-        printResult(3, new int[][]{{0, 1}, {1, 2}, {2, 0}});
+        printResult(cycle);
     }
 
-    public static void printResult(int n, int[][] edges) {
-        if (n <= 0) {
-            throw new IllegalArgumentException("Количество дисциплин должно быть положительным");
-        }
-
-        List<List<Integer>> graph = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            graph.add(new ArrayList<>());
-        }
-        int[] indegree = new int[n];
-        for (int[] edge : edges) {
-            checkVertex(edge[0], n);
-            checkVertex(edge[1], n);
-            graph.get(edge[0]).add(edge[1]);
-            indegree[edge[1]]++;
-        }
-
-        List<List<Integer>> layers = buildLayers(graph, indegree);
+    public static void printResult(DirectedGraph graph) {
+        List<List<Integer>> layers = buildLayers(graph);
         if (layers == null) {
             System.out.println("CYCLE");
             return;
@@ -120,42 +110,36 @@ public class Fourth {
         System.out.println(result);
     }
 
-    public static List<List<Integer>> buildLayers(List<List<Integer>> graph, int[] indegree) {
-        int n = graph.size();
-        List<List<Integer>> layers = new ArrayList<>();
-
-        List<Integer> current = new ArrayList<>();
-        for (int vertex = 0; vertex < n; vertex++) {
+    public static List<List<Integer>> buildLayers(DirectedGraph graph) {
+        int[] indegree = graph.inDegrees();
+        ArrayQueue<Integer> queue = new ArrayQueue<>();
+        for (int vertex = 0; vertex < graph.vertexCount(); vertex++) {
             if (indegree[vertex] == 0) {
-                current.add(vertex);
+                queue.add(vertex);
             }
         }
 
+        List<List<Integer>> layers = new ArrayList<>();
         int processed = 0;
-        while (!current.isEmpty()) {
-            layers.add(current);
-            processed += current.size();
-
-            List<Integer> next = new ArrayList<>();
-            for (int vertex : current) {
-                for (int dependent : graph.get(vertex)) {
+        while (!queue.isEmpty()) {
+            int layerSize = queue.size();
+            List<Integer> layer = new ArrayList<>(layerSize);
+            for (int i = 0; i < layerSize; i++) {
+                int vertex = queue.pop();
+                layer.add(vertex);
+                for (int dependent : graph.neighbors(vertex)) {
                     indegree[dependent]--;
                     if (indegree[dependent] == 0) {
-                        next.add(dependent);
+                        queue.add(dependent);
                     }
                 }
             }
-            current = next;
+            layers.add(layer);
+            processed += layerSize;
         }
-        if (processed < n) {
+        if (processed < graph.vertexCount()) {
             return null;
         }
         return layers;
-    }
-
-    public static void checkVertex(int vertex, int n) {
-        if (vertex < 0 || vertex >= n) {
-            throw new IllegalArgumentException("Вершина " + vertex + " вне диапазона [0; " + (n - 1) + "]");
-        }
     }
 }

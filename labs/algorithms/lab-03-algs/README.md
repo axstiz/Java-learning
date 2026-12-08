@@ -29,6 +29,23 @@ git checkout main
 ![Fourth](TaskImages/Fourth.png)
 
 
+## Структура
+
+Общие классы вынесены в пакет `lab03algs.common`:
+
+| Класс | Назначение |
+| --- | --- |
+| `GraphValidation` | проверки вершин, количества элементов и неотрицательных значений |
+| `DirectedGraph` | ориентированный граф на списках смежности |
+| `WeightedGraph` | неориентированный взвешенный граф на списках смежности |
+| `Edge` | ребро графа с начальной вершиной, конечной вершиной и весом |
+| `DisjointSet` | система непересекающихся множеств для алгоритма Краскала |
+| `ArrayStack<T>` | собственный стек на массиве |
+| `ArrayQueue<T>` | собственная очередь на массиве |
+| `MinPriorityQueue<T>` | собственная очередь с приоритетом на двоичной куче |
+
+`First` использует `DirectedGraph` и `ArrayStack`, `Second` — `WeightedGraph` и `MinPriorityQueue`, `Third` — `Edge` и `DisjointSet`, `Fourth` — `DirectedGraph` и `ArrayQueue`.
+
 ## Запуск и возможности
 
 ```bash

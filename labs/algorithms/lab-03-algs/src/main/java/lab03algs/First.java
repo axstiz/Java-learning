@@ -1,11 +1,12 @@
 package lab03algs;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.List;
 import java.util.Scanner;
+
+import lab03algs.common.ArrayStack;
+import lab03algs.common.DirectedGraph;
+import lab03algs.common.GraphValidation;
 
 public class First {
 
@@ -56,93 +57,88 @@ public class First {
         int n = scanner.nextInt();
         int m = scanner.nextInt();
         int s = scanner.nextInt();
-        if (m < 0) {
-            throw new IllegalArgumentException("Количество рёбер не может быть отрицательным");
-        }
+        GraphValidation.requireNonNegative(m, "Количество рёбер не может быть отрицательным");
 
-        int[][] edges = new int[m][2];
+        DirectedGraph graph = new DirectedGraph(n);
         System.out.println("Введите " + m + " рёбер (u v):");
         for (int i = 0; i < m; i++) {
-            edges[i][0] = scanner.nextInt();
-            edges[i][1] = scanner.nextInt();
+            graph.addArc(scanner.nextInt(), scanner.nextInt());
         }
-        printResult(n, s, edges);
+        printResult(s, graph);
     }
 
     public static void runCheck() {
-        int n = 6;
-        int s = 0;
-        int[][] edges = {
-                {0, 1},
-                {0, 2},
-                {1, 3},
-                {2, 3},
-                {3, 1},
-                {3, 4},
-                {5, 4}
-        };
-        System.out.println("Тест из задания: n=6, m=7, s=0");
-        printResult(n, s, edges);
+        DirectedGraph graph = new DirectedGraph(6);
+        graph.addArc(0, 1);
+        graph.addArc(0, 2);
+        graph.addArc(1, 3);
+        graph.addArc(2, 3);
+        graph.addArc(3, 1);
+        graph.addArc(3, 4);
+        graph.addArc(5, 4);
+
+        System.out.println("Тест из задания: n=" + graph.vertexCount()
+                + ", m=" + graph.arcCount() + ", s=0");
+        printResult(0, graph);
     }
 
-    public static void printResult(int n, int s, int[][] edges) {
-        if (n <= 0) {
-            throw new IllegalArgumentException("Количество вершин должно быть положительным");
-        }
-        if (s < 0 || s >= n) {
-            throw new IllegalArgumentException("Стартовая вершина " + s + " вне диапазона [0; " + (n - 1) + "]");
-        }
+    public static void printResult(int start, DirectedGraph graph) {
+        GraphValidation.requireVertex(start, graph.vertexCount(), "Стартовая вершина");
 
-        List<List<Integer>> graph = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            graph.add(new ArrayList<>());
-        }
-        for (int[] edge : edges) {
-            checkVertex(edge[0], n);
-            checkVertex(edge[1], n);
-            graph.get(edge[0]).add(edge[1]);
-        }
-
-        boolean[] reachable = new boolean[n];
-        int[] finishOrder = dfs(graph, s, reachable);
+        boolean[] reachable = new boolean[graph.vertexCount()];
+        int[] finishOrder = dfs(graph, start, reachable);
         System.out.println("reachable: " + Arrays.toString(reachable));
         System.out.println("finish order: " + Arrays.toString(finishOrder));
     }
 
-    public static int[] dfs(List<List<Integer>> graph, int start, boolean[] reachable) {
-        int n = graph.size();
-        boolean[] visited = new boolean[n];
-        int[] finishOrder = new int[n];
+    public static int[] dfs(DirectedGraph graph, int start, boolean[] reachable) {
+        boolean[] visited = new boolean[graph.vertexCount()];
+        int[] finishOrder = new int[graph.vertexCount()];
         int finishCount = 0;
 
-        Deque<int[]> stack = new ArrayDeque<>();
+        ArrayStack<DfsFrame> stack = new ArrayStack<>();
         visited[start] = true;
         reachable[start] = true;
-        stack.push(new int[]{start, 0});
+        stack.push(new DfsFrame(start, graph.neighbors(start)));
 
         while (!stack.isEmpty()) {
-            int[] frame = stack.peek();
-            int vertex = frame[0];
-
-            if (frame[1] < graph.get(vertex).size()) {
-                int next = graph.get(vertex).get(frame[1]);
-                frame[1]++;
+            DfsFrame frame = stack.peek();
+            if (frame.hasNext()) {
+                int next = frame.nextVertex();
                 if (!visited[next]) {
                     visited[next] = true;
                     reachable[next] = true;
-                    stack.push(new int[]{next, 0});
+                    stack.push(new DfsFrame(next, graph.neighbors(next)));
                 }
             } else {
-                finishOrder[finishCount++] = vertex;
+                finishOrder[finishCount++] = frame.vertex();
                 stack.pop();
             }
         }
         return Arrays.copyOf(finishOrder, finishCount);
     }
 
-    public static void checkVertex(int vertex, int n) {
-        if (vertex < 0 || vertex >= n) {
-            throw new IllegalArgumentException("Вершина " + vertex + " вне диапазона [0; " + (n - 1) + "]");
+    private static final class DfsFrame {
+
+        private final int vertex;
+        private final List<Integer> neighbors;
+        private int nextIndex;
+
+        private DfsFrame(int vertex, List<Integer> neighbors) {
+            this.vertex = vertex;
+            this.neighbors = neighbors;
+        }
+
+        private int vertex() {
+            return vertex;
+        }
+
+        private boolean hasNext() {
+            return nextIndex < neighbors.size();
+        }
+
+        private int nextVertex() {
+            return neighbors.get(nextIndex++);
         }
     }
 }

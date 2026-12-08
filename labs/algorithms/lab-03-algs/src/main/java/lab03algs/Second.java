@@ -1,10 +1,13 @@
 package lab03algs;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.Comparator;
 import java.util.Scanner;
+
+import lab03algs.common.Edge;
+import lab03algs.common.GraphValidation;
+import lab03algs.common.MinPriorityQueue;
+import lab03algs.common.WeightedGraph;
 
 public class Second {
 
@@ -55,59 +58,34 @@ public class Second {
         int n = scanner.nextInt();
         int m = scanner.nextInt();
         int s = scanner.nextInt();
-        if (m < 0) {
-            throw new IllegalArgumentException("Количество переправ не может быть отрицательным");
-        }
+        GraphValidation.requireNonNegative(m, "Количество переправ не может быть отрицательным");
 
-        int[][] edges = new int[m][3];
+        WeightedGraph graph = new WeightedGraph(n);
         System.out.println("Введите переправы (u v w), всего " + m + ":");
         for (int i = 0; i < m; i++) {
-            edges[i][0] = scanner.nextInt();
-            edges[i][1] = scanner.nextInt();
-            edges[i][2] = scanner.nextInt();
+            int from = scanner.nextInt();
+            int to = scanner.nextInt();
+            int weight = scanner.nextInt();
+            graph.addUndirectedEdge(from, to, weight);
         }
-        printResult(n, s, edges);
+        printResult(s, graph);
     }
 
     public static void runCheck() {
-        int n = 6;
-        int s = 0;
-        int[][] edges = {
-                {0, 1, 3},
-                {1, 2, 4},
-                {3, 4, 2},
-                {4, 5, 2}
-        };
-        System.out.println("Тест из задания: n=6, m=4, s=0");
-        printResult(n, s, edges);
+        WeightedGraph graph = new WeightedGraph(6);
+        graph.addUndirectedEdge(0, 1, 3);
+        graph.addUndirectedEdge(1, 2, 4);
+        graph.addUndirectedEdge(3, 4, 2);
+        graph.addUndirectedEdge(4, 5, 2);
+
+        System.out.println("Тест из задания: n=" + graph.vertexCount() + ", m=4, s=0");
+        printResult(0, graph);
     }
 
-    public static void printResult(int n, int s, int[][] edges) {
-        if (n <= 0) {
-            throw new IllegalArgumentException("Количество островов должно быть положительным");
-        }
-        if (s < 0 || s >= n) {
-            throw new IllegalArgumentException("Порт " + s + " вне диапазона [0; " + (n - 1) + "]");
-        }
+    public static void printResult(int start, WeightedGraph graph) {
+        GraphValidation.requireVertex(start, graph.vertexCount(), "Порт");
 
-        List<List<int[]>> graph = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            graph.add(new ArrayList<>());
-        }
-        for (int[] edge : edges) {
-            int u = edge[0];
-            int v = edge[1];
-            int weight = edge[2];
-            checkVertex(u, n);
-            checkVertex(v, n);
-            if (weight < 0) {
-                throw new IllegalArgumentException("Стоимость переправы не может быть отрицательной");
-            }
-            graph.get(u).add(new int[]{v, weight});
-            graph.get(v).add(new int[]{u, weight});
-        }
-
-        int[] distances = dijkstra(graph, s);
+        int[] distances = dijkstra(graph, start);
         int unreachable = 0;
         for (int distance : distances) {
             if (distance == -1) {
@@ -118,40 +96,39 @@ public class Second {
         System.out.println("unreachable=" + unreachable);
     }
 
-    public static int[] dijkstra(List<List<int[]>> graph, int start) {
-        int n = graph.size();
-        int[] distances = new int[n];
+    public static int[] dijkstra(WeightedGraph graph, int start) {
+        int vertexCount = graph.vertexCount();
+        int[] distances = new int[vertexCount];
         Arrays.fill(distances, -1);
-        boolean[] used = new boolean[n];
+        boolean[] used = new boolean[vertexCount];
 
-        PriorityQueue<int[]> queue = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        MinPriorityQueue<NodeDistance> queue = new MinPriorityQueue<>(
+                Comparator.comparingInt(NodeDistance::distance)
+        );
         distances[start] = 0;
-        queue.add(new int[]{0, start});
+        queue.add(new NodeDistance(0, start));
 
         while (!queue.isEmpty()) {
-            int[] current = queue.poll();
-            int distance = current[0];
-            int vertex = current[1];
+            NodeDistance current = queue.pop();
+            int vertex = current.vertex();
             if (used[vertex]) {
                 continue;
             }
             used[vertex] = true;
 
-            for (int[] edge : graph.get(vertex)) {
-                int next = edge[0];
-                int weight = edge[1];
-                if (!used[next] && (distances[next] == -1 || distance + weight < distances[next])) {
-                    distances[next] = distance + weight;
-                    queue.add(new int[]{distances[next], next});
+            for (Edge edge : graph.neighbors(vertex)) {
+                int next = edge.to();
+                int weight = edge.weight();
+                int candidate = current.distance() + weight;
+                if (!used[next] && (distances[next] == -1 || candidate < distances[next])) {
+                    distances[next] = candidate;
+                    queue.add(new NodeDistance(candidate, next));
                 }
             }
         }
         return distances;
     }
 
-    public static void checkVertex(int vertex, int n) {
-        if (vertex < 0 || vertex >= n) {
-            throw new IllegalArgumentException("Вершина " + vertex + " вне диапазона [0; " + (n - 1) + "]");
-        }
+    private record NodeDistance(int distance, int vertex) {
     }
 }
